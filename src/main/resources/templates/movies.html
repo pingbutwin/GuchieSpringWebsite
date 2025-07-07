@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Movies</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background-image: url('/images/billy.jpg');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 80%;
+            margin: 30px auto;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: rgba(200, 200, 200, 0.4);
+        }
+
+        td {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        td:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+<h2>Movie list</h2>
+<table>
+    <tr>
+        <th>Title</th>
+        <th>Author</th>
+        <th>Year</th>
+        <th>Rate</th>
+        <th>Delete</th>
+        <th>Update</th>
+    </tr>
+    <tr th:each="movie : ${movies}">
+        <td th:text="${movie.name}">Title</td>
+        <td th:text="${movie.author}">Author</td>
+        <td th:text="${movie.birthYear}">Year</td>
+        <td th:text="${movie.rate}">Rate</td>
+        <td>
+            <form th:action="@{/delete/{id}(id=${movie.id})}" method="post" th:object="${movie}">
+                <input type="hidden" name="_method" value="delete" />
+                <button type="submit" style="color: darkred">DEL</button>
+            </form>
+        </td>
+        <td>
+            <form th:action="@{/edit/{id}(id=${movie.id})}" method="get">
+                <button type="submit" style="color: darkcyan">UPD</button>
+            </form>
+        </td>
+    </tr>
+</table>
+<div style="width: 80%; margin: 20px auto; padding: 20px; background-color: rgba(0,0,0,0.5);">
+    <form th:action="@{${movie.id == null ? '/add' : '/update/' + movie.id}}"
+          method="post" th:object="${movie}">
+        <input type="hidden" name="_method" th:if="${movie.id != null}" value="put" />
+
+        <input type="text" th:field="*{name}" placeholder="Movie name" required>
+        <input type="text" th:field="*{author}" placeholder="Author" required>
+        <input type="number" min="0" th:field="*{birthYear}" placeholder="Year" required>
+        <select th:field="*{rate}" required>
+            <option th:each="rating : ${T(podyakuvav.Rating).values()}"
+                    th:value="${rating}"
+                    th:text="${rating}"></option>
+        </select>
+
+        <button type="submit" th:text="${movie.id == null ? 'Add' : 'Update'}"></button>
+        <a th:if="${movie.id != null}" href="/" style="color: white; margin-left: 10px;">Cancel</a>
+    </form>
+</div>
+</body>
+</html>
